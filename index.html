@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEYBEAST // Всё еще живы</title>
+    <!-- Подключение стильных технических и акцентных шрифтов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые переменные цветовой схемы */
+        :root {
+            --bg-deep: #0a0a0c;
+            --bg-surface: rgba(18, 18, 23, 0.72);
+            --accent-crimson: #ff2a55;
+            --accent-glow: rgba(255, 42, 85, 0.45);
+            --text-primary: #f4f4f6;
+            --text-secondary: #8a8a98;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --grid-line: rgba(255, 42, 85, 0.05);
+        }
+
+        /* Сброс отступов и настройка контейнера */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Фоновый слой с тонкой студийной сеткой и виньеткой */
+        .studio-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 48px 48px;
+            background-position: center center;
+            animation: gridDrift 40s linear infinite;
+        }
+
+        .studio-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, transparent 15%, var(--bg-deep) 88%);
+            pointer-events: none;
+        }
+
+        @keyframes gridDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+
+        /* Фоновый Canvas для звуковых волн */
+        #wave-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        /* Тонкая текстура сканлайнов для атмосферы студийного монитора */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(0, 0, 0, 0.22) 3px,
+                rgba(0, 0, 0, 0.22) 4px
+            );
+            pointer-events: none;
+        }
+
+        /* Главный центрирующий макет */
+        .viewport-wrapper {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+        }
+
+        /* Верхняя техническая панель с таймкодом */
+        .top-telemetry {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.68rem, 1.8vw, 0.8rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.85rem;
+        }
+
+        .telemetry-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .rec-badge {
+            color: var(--accent-crimson);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .rec-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--accent-crimson);
+            box-shadow: 0 0 8px var(--accent-crimson);
+            animation: pulseDot 1.6s ease-in-out infinite;
+        }
+
+        /* Центральная карточка студийного модуля */
+        .center-card {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            padding: clamp(2rem, 6vw, 3.75rem) clamp(1.5rem, 5vw, 3rem);
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.75),
+                0 0 45px rgba(255, 42, 85, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .center-card:hover {
+            border-color: rgba(255, 42, 85, 0.35);
+        }
+
+        /* Угловые технические маркеры карточки */
+        .corner-accent {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: var(--accent-crimson);
+            border-style: solid;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+        .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+        .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+        .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+        /* Логотип / Бейдж BEYBEAST */
+        .brand-badge {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .brand-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.45rem 1.15rem;
+            background: rgba(255, 42, 85, 0.09);
+            border: 1px solid rgba(255, 42, 85, 0.35);
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: clamp(1.1rem, 3vw, 1.45rem);
+            letter-spacing: 0.24em;
+            color: var(--text-primary);
+            text-shadow: 0 0 18px rgba(255, 42, 85, 0.4);
+        }
+
+        .brand-icon {
+            width: 20px;
+            height: 20px;
+            fill: var(--accent-crimson);
+            filter: drop-shadow(0 0 6px var(--accent-crimson));
+        }
+
+        .brand-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.65rem, 1.6vw, 0.76rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        /* Главный заголовок "всё еще живы" с легким глитч-эффектом */
+        .hero-headline-wrap {
+            position: relative;
+            margin: 0.25rem 0;
+        }
+
+        .hero-headline {
+            position: relative;
+            font-size: clamp(2.2rem, 7.5vw, 4.1rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            text-transform: lowercase;
+            color: var(--text-primary);
+            text-shadow: 
+                0 0 28px rgba(255, 255, 255, 0.18),
+                0 0 45px var(--accent-glow);
+        }
+
+        /* Псевдоэлементы для периодического студийного глитча */
+        .hero-headline::before,
+        .hero-headline::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .hero-headline::before {
+            color: var(--accent-crimson);
+            z-index: -1;
+            animation: glitchShift1 4.5s infinite linear alternate-reverse;
+        }
+
+        .hero-headline::after {
+            color: #4deeea;
+            z-index: -2;
+            animation: glitchShift2 3.8s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitchShift1 {
+            0%, 91%, 100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); opacity: 0; }
+            92% { transform: translate(-3px, 1px); clip-path: inset(15% 0 60% 0); opacity: 0.85; }
+            94% { transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); opacity: 0.85; }
+            96% { transform: translate(-2px, 0); clip-path: inset(30% 0 45% 0); opacity: 0.85; }
+            98% { transform: translate(0, 0); opacity: 0; }
+        }
+
+        @keyframes glitchShift2 {
+            0%, 93%, 100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); opacity: 0; }
+            94% { transform: translate(3px, 1px); clip-path: inset(65% 0 10% 0); opacity: 0.7; }
+            96% { transform: translate(-3px, -2px); clip-path: inset(10% 0 70% 0); opacity: 0.7; }
+            98% { transform: translate(0, 0); opacity: 0; }
+        }
+
+        /* Контейнер живого эквалайзера */
+        .equalizer-box {
+            width: 100%;
+            max-width: 440px;
+            height: 68px;
+            padding: 0.5rem 0.75rem;
+            background: rgba(10, 10, 12, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .equalizer-box:hover {
+            border-color: rgba(255, 42, 85, 0.45);
+            box-shadow: 0 0 20px rgba(255, 42, 85, 0.14);
+        }
+
+        #eq-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Индикатор статуса ONLINE */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.5rem 1.1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: var(--text-primary);
+        }
+
+        .status-dot-wrap {
+            position: relative;
+            width: 10px;
+            height: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-dot-core {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-crimson);
+            box-shadow: 0 0 10px var(--accent-crimson);
+            z-index: 2;
+        }
+
+        .status-dot-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent-crimson);
+            animation: ripplePulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        @keyframes ripplePulse {
+            0% { transform: scale(0.9); opacity: 0.95; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+
+        /* Нижний колонтитул */
+        .bottom-telemetry {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.65rem, 1.6vw, 0.75rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.85rem;
+        }
+
+        .hint-interactive {
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 600px) {
+            .top-telemetry, .bottom-telemetry {
+                flex-direction: column;
+                gap: 0.45rem;
+                text-align: center;
+            }
+            .center-card {
+                border-radius: 16px;
+                gap: 1.25rem;
+            }
+            .equalizer-box {
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновая сетка и виньетка -->
+    <div class="studio-backdrop"></div>
+
+    <!-- Фоновый Canvas с плавными звуковыми волнами -->
+    <canvas id="wave-canvas"></canvas>
+
+    <!-- Эффект студийного монитора -->
+    <div class="scanlines"></div>
+
+    <!-- Основной интерфейс -->
+    <main class="viewport-wrapper">
+        <!-- Верхняя техническая строка -->
+        <header class="top-telemetry">
+            <div class="telemetry-group">
+                <span class="rec-badge"><span class="rec-dot"></span>MASTER BUS</span>
+                <span>48.0 KHZ / 24-BIT</span>
+            </div>
+            <div class="telemetry-group">
+                <span>TC: <strong id="studio-timecode" style="color: var(--text-primary); font-weight: 500;">00:00:00:00</strong></span>
+            </div>
+        </header>
+
+        <!-- Центральный студийный блок -->
+        <section class="center-card" aria-label="Статус студии BeyBeast">
+            <span class="corner-accent corner-tl"></span>
+            <span class="corner-accent corner-tr"></span>
+            <span class="corner-accent corner-bl"></span>
+            <span class="corner-accent corner-br"></span>
+
+            <!-- Логотип и технический подзаголовок -->
+            <div class="brand-badge">
+                <div class="brand-title">
+                    <!-- Векторная иконка звуковой волны / студийного пика -->
+                    <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="9" width="2.4" height="6" rx="1.2"/>
+                        <rect x="6.2" y="5" width="2.4" height="14" rx="1.2"/>
+                        <rect x="10.4" y="2" width="2.4" height="20" rx="1.2"/>
+                        <rect x="14.6" y="6" width="2.4" height="12" rx="1.2"/>
+                        <rect x="18.8" y="10" width="2.4" height="4" rx="1.2"/>
+                    </svg>
+                    <span>BEYBEAST</span>
+                </div>
+                <span class="brand-subtitle">SIGNAL: ACTIVE // AUDIO &amp; LOCALIZATION</span>
+            </div>
+
+            <!-- Главный заголовок с глитч-эффектом -->
+            <div class="hero-headline-wrap">
+                <h1 class="hero-headline" data-text="всё еще живы">всё еще живы</h1>
+            </div>
+
+            <!-- Интерактивный аудио-визуализатор (полосы частот) -->
+            <div class="equalizer-box" id="eq-trigger" title="Нажмите, чтобы дать импульс сигнала">
+                <canvas id="eq-canvas"></canvas>
+            </div>
+
+            <!-- Индикатор статуса ONLINE -->
+            <div class="status-pill" role="status">
+                <span class="status-dot-wrap">
+                    <span class="status-dot-ring"></span>
+                    <span class="status-dot-core"></span>
+                </span>
+                <span>ONLINE</span>
+            </div>
+        </section>
+
+        <!-- Нижняя техническая строка -->
+        <footer class="bottom-telemetry">
+            <span>DUBBING &amp; POST-PRODUCTION STUDIO</span>
+            <span class="hint-interactive" id="db-meter">PEAK: -3.2 dBFS // NODE: EU-RU</span>
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * Инициализация и анимация студийной визуализации:
+         * 1. Фоновые синусоидальные волны (wave-canvas)
+         * 2. Центральный частотный эквалайзер с реакцией на курсор/тап (eq-canvas)
+         * 3. Живой студийный таймкод 24 FPS и индикатор пикового уровня dBFS
+         */
+        window.addEventListener('load', () => {
+            const waveCanvas = document.getElementById('wave-canvas');
+            const waveCtx = waveCanvas.getContext('2d');
+
+            const eqCanvas = document.getElementById('eq-canvas');
+            const eqCtx = eqCanvas.getContext('2d');
+            const eqTrigger = document.getElementById('eq-trigger');
+
+            const timecodeEl = document.getElementById('studio-timecode');
+            const dbMeterEl = document.getElementById('db-meter');
+
+            let width = 0;
+            let height = 0;
+            let eqWidth = 0;
+            let eqHeight = 0;
+
+            // Параметры для эквалайзера
+            const BAR_COUNT = 36;
+            const currentBars = new Float32Array(BAR_COUNT).fill(0.15);
+            const targetBars = new Float32Array(BAR_COUNT).fill(0.15);
+            let boostEnergy = 0; // Дополнительный всплеск энергии при клике или наведении
+
+            // Адаптация размеров обоих Canvas с учетом Retina / HiDPI экранов
+            function resizeCanvases() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                width = window.innerWidth;
+                height = window.innerHeight;
+                waveCanvas.width = width * dpr;
+                waveCanvas.height = height * dpr;
+                waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const eqRect = eqTrigger.getBoundingClientRect();
+                eqWidth = eqRect.width - 24;
+                eqHeight = eqRect.height - 16;
+                eqCanvas.width = eqWidth * dpr;
+                eqCanvas.height = eqHeight * dpr;
+                eqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeCanvases);
+            resizeCanvases();
+
+            // Реакция на взаимодействие пользователя (клик, тап или движение мыши)
+            function triggerSignalBoost() {
+                boostEnergy = 1.0;
+            }
+
+            eqTrigger.addEventListener('click', triggerSignalBoost);
+            eqTrigger.addEventListener('touchstart', triggerSignalBoost, { passive: true });
+            window.addEventListener('mousemove', (e) => {
+                // Легкая модуляция от движения мыши
+                if (Math.random() > 0.7) {
+                    boostEnergy = Math.max(boostEnergy, 0.35);
+                }
+            }, { passive: true });
+
+            // Отрисовка фоновых звуковых волн
+            function drawBackgroundWaves(time) {
+                waveCtx.clearRect(0, 0, width, height);
+
+                const waves = [
+                    { amp: 28, freq: 0.0045, speed: 0.0014, color: 'rgba(255, 42, 85, 0.22)', lineWidth: 1.5 },
+                    { amp: 18, freq: 0.0075, speed: -0.0018, color: 'rgba(244, 244, 246, 0.08)', lineWidth: 1 },
+                    { amp: 42, freq: 0.0028, speed: 0.0009, color: 'rgba(255, 42, 85, 0.12)', lineWidth: 2 }
+                ];
+
+                const centerY = height * 0.5;
+
+                waves.forEach((w) => {
+                    waveCtx.beginPath();
+                    waveCtx.strokeStyle = w.color;
+                    waveCtx.lineWidth = w.lineWidth;
+
+                    const dynamicAmp = w.amp * (1 + boostEnergy * 0.65);
+
+                    for (let x = 0; x <= width; x += 6) {
+                        // Огибающая, чтобы волны затухали к краям экрана
+                        const normX = (x / width) * 2 - 1;
+                        const envelope = Math.max(0, 1 - normX * normX);
+
+                        const y = centerY +
+                            Math.sin(x * w.freq + time * w.speed) * dynamicAmp * envelope +
+                            Math.cos(x * w.freq * 1.8 - time * w.speed * 1.3) * (dynamicAmp * 0.35) * envelope;
+
+                        if (x === 0) {
+                            waveCtx.moveTo(x, y);
+                        } else {
+                            waveCtx.lineTo(x, y);
+                        }
+                    }
+                    waveCtx.stroke();
+                });
+            }
+
+            // Отрисовка частотного эквалайзера
+            function drawEqualizer(time) {
+                eqCtx.clearRect(0, 0, eqWidth, eqHeight);
+
+                const gap = 4;
+                const totalGap = gap * (BAR_COUNT - 1);
+                const barWidth = Math.max(2, (eqWidth - totalGap) / BAR_COUNT);
+                const midY = eqHeight / 2;
+
+                // Плавное затухание дополнительного импульса
+                boostEnergy *= 0.94;
+
+                let peakSample = 0;
+
+                for (let i = 0; i < BAR_COUNT; i++) {
+                    // Симметричное распределение частот от центра к краям
+                    const distFromCenter = Math.abs(i - (BAR_COUNT - 1) / 2) / ((BAR_COUNT - 1) / 2);
+                    const centerBias = 1 - distFromCenter * 0.55;
+
+                    // Имитация живой речи / фонограммы
+                    const wave1 = Math.sin(time * 0.006 + i * 0.45);
+                    const wave2 = Math.cos(time * 0.011 - i * 0.28);
+                    const microJitter = (Math.sin(time * 0.023 + i * 1.7) + 1) * 0.5;
+
+                    let rawLevel = (0.28 + 0.35 * ((wave1 + wave2) * 0.25 + 0.5) + 0.25 * microJitter) * centerBias;
+                    rawLevel += boostEnergy * (0.45 * centerBias * Math.random());
+                    targetBars[i] = Math.min(0.96, Math.max(0.08, rawLevel));
+
+                    // Плавная инерция (атака быстрее, спад медленнее — как у настоящего VU-метра)
+                    if (targetBars[i] > currentBars[i]) {
+                        currentBars[i] += (targetBars[i] - currentBars[i]) * 0.32;
+                    } else {
+                        currentBars[i] += (targetBars[i] - currentBars[i]) * 0.14;
+                    }
+
+                    if (currentBars[i] > peakSample) {
+                        peakSample = currentBars[i];
+                    }
+
+                    const barHeight = Math.max(4, currentBars[i] * eqHeight);
+                    const x = i * (barWidth + gap);
+                    const y = midY - barHeight / 2;
+
+                    // Градиент от холодного серебристого в центре к неоново-малиновому на пиках
+                    const grad = eqCtx.createLinearGradient(0, y, 0, y + barHeight);
+                    grad.addColorStop(0, '#ff2a55');
+                    grad.addColorStop(0.5, '#f4f4f6');
+                    grad.addColorStop(1, '#ff2a55');
+
+                    eqCtx.fillStyle = grad;
+
+                    // Рисуем скругленный столбик
+                    const radius = Math.min(barWidth / 2, 3);
+                    eqCtx.beginPath();
+                    if (eqCtx.roundRect) {
+                        eqCtx.roundRect(x, y, barWidth, barHeight, radius);
+                    } else {
+                        eqCtx.rect(x, y, barWidth, barHeight);
+                    }
+                    eqCtx.fill();
+                }
+
+                return peakSample;
+            }
+
+            // Обновление студийного таймкода (ЧЧ:ММ:СС:Кадры)
+            let lastTimecodeUpdate = 0;
+            const startTime = performance.now();
+
+            function updateTelemetry(now, peakSample) {
+                if (now - lastTimecodeUpdate > 41) { // ~24 fps
+                    lastTimecodeUpdate = now;
+                    const elapsed = now - startTime;
+                    const totalSeconds = Math.floor(elapsed / 1000);
+                    const hours = String(Math.floor(totalSeconds / 3600) % 24).padStart(2, '0');
+                    const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                    const seconds = String(totalSeconds % 60).padStart(2, '0');
+                    const frames = String(Math.floor((elapsed % 1000) / (1000 / 24))).padStart(2, '0');
+
+                    timecodeEl.textContent = `${hours}:${minutes}:${seconds}:${frames}`;
+
+                    // Динамическое отображение уровня сигнала в dBFS
+                    const dbValue = (-18 + peakSample * 16.5).toFixed(1);
+                    dbMeterEl.textContent = `PEAK: ${dbValue} dBFS // NODE: EU-RU`;
+                }
+            }
+
+            // Главный цикл анимации
+            function animate(now) {
+                drawBackgroundWaves(now);
+                const peakSample = drawEqualizer(now);
+                updateTelemetry(now, peakSample);
+                requestAnimationFrame(animate);
+            }
+
+            requestAnimationFrame(animate);
+        });
+    </script>
+</body>
+</html>
